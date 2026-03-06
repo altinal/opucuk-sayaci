@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Öpücük Sayacı</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #fff5f7 0%, #ffd9e2 100%);
+      overflow: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #b03060;
+      margin-bottom: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .counter {
+      font-size: 5rem;
+      font-weight: 800;
+      color: #8b1e4f;
+      margin-top: -8px;
+      margin-bottom: 55px;
+      transition: transform 0.2s ease;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .counter.bump {
+      transform: scale(1.12);
+    }
+
+    .heart-button {
+      width: 180px;
+      height: 180px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      display: block;
+      margin: 0 auto;
+      transform: rotate(-45deg);
+      transform-origin: center;
+      background: linear-gradient(145deg, #ff4d88, #ff1f67);
+      box-shadow: 0 12px 25px rgba(255, 31, 103, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      outline: none;
+    }
+
+    .heart-button::before,
+    .heart-button::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ff4d88, #ff1f67);
+    }
+
+    .heart-button::before {
+      top: -90px;
+      left: 0;
+    }
+
+    .heart-button::after {
+      top: 0;
+      left: 90px;
+    }
+
+    .heart-button:active {
+      transform: rotate(-45deg) scale(0.95);
+      box-shadow: 0 6px 16px rgba(255, 31, 103, 0.25);
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.6rem;
+      animation: floatUp 1.3s ease forwards;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateX(-50%) translateY(0) scale(1);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateX(calc(-50% + var(--x))) translateY(-180px) scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    .reset-btn {
+      margin-top: 48px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 999px;
+      background: white;
+      color: #b03060;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(176, 48, 96, 0.12);
+      transition: transform 0.15s ease;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.7rem;
+      }
+
+      .counter {
+        font-size: 4.2rem;
+        margin-bottom: 48px;
+      }
+
+      .heart-button,
+      .heart-button::before,
+      .heart-button::after {
+        width: 150px;
+        height: 150px;
+      }
+
+      .heart-button::before {
+        top: -75px;
+      }
+
+      .heart-button::after {
+        left: 75px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Öpücük Sayacı</h1>
+    <div id="counter" class="counter">0</div>
+
+    <button id="heartBtn" class="heart-button" aria-label="Öpücük ekle"></button>
+
+    <button id="resetBtn" class="reset-btn">Sıfırla</button>
+  </div>
+
+  <script>
+    const counterEl = document.getElementById("counter");
+    const heartBtn = document.getElementById("heartBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let count = Number(localStorage.getItem("opucukSayaci")) || 0;
+    counterEl.textContent = count;
+
+    function updateCounter() {
+      counterEl.textContent = count;
+      localStorage.setItem("opucukSayaci", count);
+
+      counterEl.classList.add("bump");
+      setTimeout(() => {
+        counterEl.classList.remove("bump");
+      }, 200);
+    }
+
+    function createFloatingHeart() {
+      const heart = document.createElement("div");
+      heart.className = "floating-heart";
+      heart.textContent = "💖";
+
+      const randomX = Math.floor(Math.random() * 120 - 60) + "px";
+      heart.style.setProperty("--x", randomX);
+
+      document.querySelector(".container").appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 1300);
+    }
+
+    heartBtn.addEventListener("click", () => {
+      count++;
+      updateCounter();
+      createFloatingHeart();
+
+      if (navigator.vibrate) {
+        navigator.vibrate(40);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      count = 0;
+      updateCounter();
+    });
+  </script>
+</body>
+</html>
